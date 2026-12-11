@@ -1,0 +1,14 @@
+{
+  "name": "noor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NOOR - Your Daily Islamic Companion (dependency-free offline-first PWA)",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "build": "node scripts/build-manifest.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  }
+}

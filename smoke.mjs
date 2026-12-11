@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module';
+import { createServer } from '../../server.js';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const srv = createServer(); await new Promise((r) => srv.listen(0, r)); const base = `http://localhost:${srv.address().port}`;
+const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1100, height: 800 }, geolocation: { latitude: 23.8103, longitude: 90.4125 }, permissions: ['geolocation'], timezoneId: 'Asia/Dhaka' });
+const page = await ctx.newPage(); const errs = [];
+page.on('pageerror', (e) => errs.push('pageerror: ' + e.message)); page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+await page.goto(base); await page.waitForFunction(() => window.__noor?.ready);
+console.log('route after load:', await page.evaluate(() => location.hash));
+console.log('h1:', await page.locator('h1').first().textContent());
+await page.screenshot({ path: '/tmp/s1.png' });
+console.log('errors:', errs);
+await browser.close(); srv.close();

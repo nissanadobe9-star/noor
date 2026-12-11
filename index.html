@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NOOR — Your Daily Islamic Companion</title>
+  <meta name="description" content="NOOR: Tasbih, prayer times, Quran, Dua & Azkar, Qibla and more. Private, offline-first.">
+  <meta name="theme-color" content="#0B2822">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NOOR">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' https://cdn.islamic.network blob:; connect-src 'self' https://geocoding-api.open-meteo.com https://api.alquran.cloud https://cdn.islamic.network https://*.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip-link">Skip to content</a>
+  <div class="splash" id="splash" aria-hidden="true"><b>NOOR</b><small>Your Daily Islamic Companion</small></div>
+  <div id="app"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="sr-live" class="sr-only" aria-live="polite" role="status"></div>
+  <noscript>NOOR needs JavaScript enabled.</noscript>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
