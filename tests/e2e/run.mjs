@@ -266,7 +266,7 @@ await check('responsive: mobile shows bottom nav (5 items) + More hub; desktop s
 });
 await check('PWA: valid manifest (192/512/maskable icons, standalone), icons load, service worker active and controls page', async () => {
   const c = await newCtx(); const p = await c.newPage(); track(p); await boot(p); const man = await (await p.request.get(base + '/manifest.webmanifest')).json(); eq(man.display, 'standalone'); const sizes = man.icons.map((i) => i.sizes); ok(sizes.includes('192x192') && sizes.includes('512x512'), 'icon sizes'); ok(man.icons.some((i) => i.purpose === 'maskable'), 'maskable');
-  for (const i of man.icons) eq((await p.request.get(base + i.src)).status(), 200, i.src);
+  for (const i of man.icons) eq((await p.request.get(new URL(i.src, base + '/manifest.webmanifest').href)).status(), 200, i.src);
   eq(await p.evaluate(() => document.querySelector('link[rel=manifest]')?.getAttribute('href')), '/manifest.webmanifest');
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 8000 }); const cached = await p.evaluate(async () => (await (await caches.open('noor-shell-v1')).keys()).map((r) => new URL(r.url).pathname)); ok(cached.includes('/js/main.js') && cached.includes('/js/modules/tasbih.js') && cached.includes('/js/i18n/bn.js'), 'shell cached: ' + cached.length); await c.close();
 });

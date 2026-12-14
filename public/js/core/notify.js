@@ -20,8 +20,8 @@ async function show(title, body, tag) {
   try {
     if (permission() === 'granted') {
       const reg = await navigator.serviceWorker?.getRegistration();
-      if (reg?.showNotification) return reg.showNotification(title, { body, tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', lang: getState().language });
-      new Notification(title, { body, tag, icon: '/icons/icon-192.png' });
+      if (reg?.showNotification) return reg.showNotification(title, { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', lang: getState().language });
+      new Notification(title, { body, tag, icon: 'icons/icon-192.png' });
     } else toast(`${title}: ${body}`);
   } catch { toast(`${title}: ${body}`); }
 }

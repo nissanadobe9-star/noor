@@ -5,14 +5,16 @@
 //  - User/private data lives in IndexedDB, never in these caches. Authenticated API responses are not cached.
 //  - Downloaded Quran audio uses its own cache ('noor-audio-v1'), managed by the app, not by this worker.
 const VERSION = 'noor-shell-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/css/app.css', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg', '/js/main.js'];
+const BASE = new URL(self.registration.scope).pathname; // works at / and at a sub-path like /noor/
+const abs = (p) => BASE + String(p).replace(/^\/+/, '');
+const SHELL = ['', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'js/main.js'].map(abs);
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     await cache.addAll(SHELL);
     // Precache all app modules listed in the generated manifest (see /js-manifest.json).
-    try { const res = await fetch('/js-manifest.json', { cache: 'no-store' }); if (res.ok) { const files = await res.json(); await cache.addAll(files); } } catch { /* first run in dev */ }
+    try { const res = await fetch(abs('js-manifest.json'), { cache: 'no-store' }); if (res.ok) { const files = await res.json(); await cache.addAll(files.map(abs)); } } catch { /* first run in dev */ }
   })());
 });
 
@@ -28,9 +30,9 @@ self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.sk
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname === '/sw.js') return;
+  if (url.pathname === abs('sw.js')) return;
   if (req.mode === 'navigate') {
-    e.respondWith((async () => { try { const net = await fetch(req); return net; } catch { return (await caches.match('/index.html')) || (await caches.match('/')) || Response.error(); } })());
+    e.respondWith((async () => { try { const net = await fetch(req); return net; } catch { return (await caches.match(abs('index.html'))) || (await caches.match(abs(''))) || Response.error(); } })());
     return;
   }
   e.respondWith((async () => {
@@ -45,5 +47,5 @@ async function refresh(req) { try { const res = await fetch(req); if (res.ok && 
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  e.waitUntil((async () => { const all = await clients.matchAll({ type: 'window' }); if (all[0]) return all[0].focus(); return clients.openWindow('/'); })());
+  e.waitUntil((async () => { const all = await clients.matchAll({ type: 'window' }); if (all[0]) return all[0].focus(); return clients.openWindow(BASE); })());
 });

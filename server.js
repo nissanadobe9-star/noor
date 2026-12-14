@@ -14,7 +14,7 @@ export function createServer() {
     const url = new URL(req.url, 'http://x'); let p = decodeURIComponent(url.pathname);
     const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()', 'X-Frame-Options': 'DENY' };
     if (p === '/js-manifest.json') {
-      const files = walk(path.join(ROOT, 'js')).map((f) => '/' + path.relative(ROOT, f).split(path.sep).join('/'));
+      const files = walk(path.join(ROOT, 'js')).map((f) => path.relative(ROOT, f).split(path.sep).join('/'));
       res.writeHead(200, { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(files));
     }
     if (p === '/') p = '/index.html';
