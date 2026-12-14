@@ -21,7 +21,7 @@ jobs:
             mkdir /tmp/x && unzip -q noor.zip -d /tmp/x
             SRC=$(find /tmp/x -maxdepth 2 -name package.json -not -path '*/node_modules/*' | head -1 | xargs dirname)
             find . -mindepth 1 -maxdepth 1 -not -name .git -not -name .github -exec rm -rf {} +
-            cp -a "$SRC"/. .
+            tar -C "$SRC" --exclude=./.github -cf - . | tar -xf -
             git config user.name "github-actions"
             git config user.email "actions@github.com"
             git add -A
