@@ -1,0 +1,49 @@
+name: Unpack and deploy NOOR
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace repo contents with the proper structure from noor.zip
+        run: |
+          if [ -f noor.zip ]; then
+            mkdir /tmp/x && unzip -q noor.zip -d /tmp/x
+            SRC=$(find /tmp/x -maxdepth 2 -name package.json -not -path '*/node_modules/*' | head -1 | xargs dirname)
+            find . -mindepth 1 -maxdepth 1 -not -name .git -not -name .github -exec rm -rf {} +
+            cp -a "$SRC"/. .
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add -A
+            git commit -m "Restore proper NOOR folder structure from noor.zip"
+            git push
+          fi
+  deploy:
+    needs: unpack
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node scripts/build-manifest.mjs
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: d
+        uses: actions/deploy-pages@v4
